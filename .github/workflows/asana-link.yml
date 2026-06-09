@@ -1,0 +1,17 @@
+name: Asana Automated Integration
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - closed
+
+jobs:
+  link-asana:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Link PR to Asana Task
+        uses: Asana/comment-on-task-github-action@v1
+        with:
+          asana-secret: ${{ secrets.ASANA_TOKEN }}
