@@ -12,6 +12,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Link PR to Asana Task
-        uses: Asana/comment-on-task-github-action@v1.2
-        with:
-          asana-secret: ${{ secrets.ASANA_TOKEN }}
+        env:
+          ASANA_TOKEN: ${{ secrets.ASANA_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          # Extract Asana task GIDs from PR body
+          # Supports:
+          #   https://app.asana.com/0/PROJECT/TASK_GID
+          #   https://app.asana.com/1/WORKSPACE/task/TASK_GID
+          TASK_GIDS=$(echo "$PR_BODY" \
+            | grep -oP 'https://app\.asana\.com/[01]/\d+/(task/)?\K\d+' \
+            || true)
+
+          if [ -z "$TASK_GIDS" ]; then
+            echo "No Asana task URLs found in PR description — skipping."
+            exit 0
+          fi
+
+          COMMENT="GitHub PR ${PR_ACTION}: [${PR_TITLE}](${PR_URL})"
+
+          for TASK_GID in $TASK_GIDS; do
+            echo "Posting comment to Asana task ${TASK_GID}..."
+            RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+              "https://app.asana.com/api/1.0/tasks/${TASK_GID}/stories" \
+              -H "Authorization: Bearer ${ASANA_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "{\"data\": {\"text\": \"${COMMENT}\"}}")
+            HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+            BODY=$(echo "$RESPONSE" | head -1)
+            if [ "$HTTP_CODE" = "201" ]; then
+              echo "  ✓ Comment posted (task ${TASK_GID})"
+            else
+              echo "  ✗ Failed (HTTP ${HTTP_CODE}): ${BODY}"
+              exit 1
+            fi
+          done
