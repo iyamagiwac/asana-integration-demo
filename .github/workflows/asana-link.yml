@@ -28,7 +28,7 @@ jobs:
             || true)
 
           if [ -z "$TASK_GIDS" ]; then
-            echo "No Asana task URLs found in PR description — skipping."
+            echo "No Asana task URLs found in PR description -- skipping."
             exit 0
           fi
 
@@ -44,9 +44,9 @@ jobs:
             HTTP_CODE=$(echo "$RESPONSE" | tail -1)
             BODY=$(echo "$RESPONSE" | head -1)
             if [ "$HTTP_CODE" = "201" ]; then
-              echo "  ✓ Comment posted (task ${TASK_GID})"
+              echo "  [OK] Comment posted (task ${TASK_GID})"
             else
-              echo "  ✗ Failed (HTTP ${HTTP_CODE}): ${BODY}"
+              echo "  [FAIL] HTTP ${HTTP_CODE}: ${BODY}"
               exit 1
             fi
           done
