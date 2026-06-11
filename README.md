@@ -4,7 +4,7 @@ A demonstration repository integrating GitHub Actions with Asana task automation
 
 ## Overview
 
-This repository uses the [Asana comment-on-task GitHub Action](https://github.com/Asana/comment-on-task-github-action) to automatically link pull requests to Asana tasks. When a PR is opened, edited, or closed, the action posts a comment on the associated Asana task.
+This repository uses a direct Asana REST API call via GitHub Actions to automatically link pull requests to Asana tasks. When a PR is opened, edited, or closed, a comment is posted on the associated Asana task using a personal access token.
 
 ## Setup
 
